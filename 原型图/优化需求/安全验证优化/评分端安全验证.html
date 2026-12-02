@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>评分系统 · 登录安全验证原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b}
+.page{display:flex;min-height:100vh}
+.left{width:34%;min-width:280px;background:linear-gradient(160deg,#1e40af 0%,#2563eb 50%,#3b82f6 100%);color:#fff;padding:150px 28px 0}
+.left h1{font-size:34px;margin:0 0 18px}.left p{margin:0}
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 0}
+.box{width:480px;max-width:90%}
+h2{font-size:28px;color:#0f172a;margin:0 0 12px}
+.sub{color:#64748b;margin:0 0 18px}
+label{display:block;margin:14px 0 8px}
+input{width:100%;height:52px;border:1px solid #dbe3ee;border-radius:12px;padding:0 16px;font-size:16px;outline:none}
+input:focus{border-color:#2563eb}
+.opts{display:flex;gap:12px}
+.opt{flex:1;border:1.5px solid #dbe3ee;border-radius:12px;padding:12px 16px;cursor:pointer;text-align:center;font-weight:600}
+.opt.sel{border-color:#2563eb;background:#eff6ff;color:#2563eb}
+.btns{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.b{border:0;border-radius:10px;padding:16px 26px;font-size:16px;cursor:pointer}
+.pri{background:#2563eb;color:#fff}.sec{background:#e2e8f0;color:#1e293b}.dis{background:#f1f5f9;color:#94a3b8;cursor:default}
+.err{color:#dc2626;font-size:14px;margin-top:12px}
+.alt{text-align:center;margin:16px 0 0}.alt a{color:#2563eb;cursor:pointer;font-size:15px}
+.cam{height:300px;background:#0f172a;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#64748b;font-size:13px}
+.ok{width:72px;height:72px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:40px;line-height:72px;text-align:center;margin:0 auto 16px}
+.demo{position:fixed;right:16px;bottom:16px;background:#fffbe6;border:1px dashed #e6c200;padding:8px 12px;font-size:12px;color:#8a6d00;border-radius:6px;max-width:380px}
+.demo button{margin:4px 4px 0 0;border:1px solid #e6c200;background:#fff;border-radius:10px;padding:1px 10px;cursor:pointer}
+.demo button.on{background:#e6c200;color:#fff}
+</style></head><body>
+<div class="page">
+<div class="left"><h1>登录安全验证</h1><p>完成身份核验后继续登录。</p></div>
+<div class="right"><div class="box" id="main"></div></div>
+</div>
+<div class="demo">原型演示 · 后台已有的信息：<br>
+<button data-k="A" class="on" onclick="setSc('A')">都没有</button>
+<button data-k="B" onclick="setSc('B')">姓名身份证 + 手机号都有</button>
+<button data-k="C" onclick="setSc('C')">只有手机号</button>
+<button data-k="D" onclick="setSc('D')">只有姓名身份证</button></div>
+
+<script>
+const PHONE="186****1234",$=id=>document.getElementById(id),esc=v=>String(v).replace(/"/g,"&quot;"),mask=p=>p.slice(0,3)+"****"+p.slice(-4);
+/* nid=后台已有姓名+身份证（人脸核验所需）  ph=后台已有手机号（短信验证所需）  两者都没有 → 需要邀请码 */
+const S={A:{nid:0,ph:0},B:{nid:1,ph:1},C:{nid:0,ph:1},D:{nid:1,ph:0}};
+let sc="A",method="face",pending=null,V={invite:"",name:"",id:"",phone:""},timers=[];
+function show(h){timers.forEach(clearInterval);timers=[];$("main").innerHTML=h}
+function setSc(k){sc=k;method=(S[k].ph&&!S[k].nid)?"sms":"face";V={invite:"",name:"",id:"",phone:""};entry();
+document.querySelectorAll(".demo button").forEach(b=>b.classList.toggle("on",b.dataset.k===k))}
+function pick(m){method=m;entry()}
+
+function entry(){const s=S[sc],anchor=s.nid||s.ph,nf=method==="face"&&!s.nid,np=method==="sms"&&!s.ph;
+show(`<h2>${anchor?"选择验证方式":"联网身份核验"}</h2><p class="sub">${anchor?"请选择一种方式完成登录身份核验。":"请填写邀请码及认证信息。"}</p>
+${anchor?"":`<label>邀请码</label><input maxlength="4" placeholder="请输入 4 位邀请码" value="${esc(V.invite)}" oninput="V.invite=this.value">`}
+<label>验证方式</label><div class="opts">
+<div class="opt ${method==="face"?"sel":""}" onclick="pick('face')">人脸核验</div>
+<div class="opt ${method==="sms"?"sel":""}" onclick="pick('sms')">短信验证码</div></div>
+${nf?`<label>真实姓名</label><input value="${esc(V.name)}" oninput="V.name=this.value"><label>身份证号</label><input maxlength="18" value="${esc(V.id)}" oninput="V.id=this.value">`:""}
+${np?`<label>手机号</label><input maxlength="11" placeholder="请输入 11 位手机号" value="${esc(V.phone)}" oninput="V.phone=this.value">`:""}
+${(nf||np)&&anchor?`<p class="sub" style="margin:14px 0 0;font-size:14px">首次使用${nf?"人脸核验，将先通过短信验证":"短信验证，将先通过人脸核验"}。</p>`:""}
+<div class="err" id="err"></div>
+<div class="btns"><button class="b pri" onclick="next()">下一步</button><button class="b sec" onclick="entry()">返回登录页</button></div>`)}
+
+function next(){const s=S[sc],anchor=s.nid||s.ph,nf=method==="face"&&!s.nid,np=method==="sms"&&!s.ph,e=$("err");
+if(!anchor&&!/^[A-Za-z0-9]{4}$/.test(V.invite.trim())){e.textContent="请输入 4 位邀请码";return}
+if(nf&&(!V.name.trim()||!/^\d{17}[\dXx]$/.test(V.id.trim()))){e.textContent="请填写真实姓名和 18 位身份证号";return}
+if(np&&!/^1\d{10}$/.test(V.phone.trim())){e.textContent="请输入 11 位手机号";return}
+/* 后台已有其一：无需邀请码；补充另一种方式时，先用已有的方式验证 */
+if(nf&&anchor){pending=()=>face(false);return sms(true,PHONE)}
+if(np&&anchor){pending=()=>sms(false,mask(V.phone.trim()));return face(true)}
+method==="face"?face(false):sms(false,s.ph?PHONE:mask(V.phone.trim()))}
+
+function sms(step,phone){
+show(`<h2>短信验证码核验</h2><p class="sub">${step?"首次使用人脸核验，请先完成短信验证。":"请完成登录身份核验。"}</p>
+<p style="margin:0 0 6px">接收验证码的手机号：${phone}</p>
+<label>短信验证码</label><input id="code" maxlength="6">
+<p class="sub" style="margin:16px 0 0;font-size:15px">验证码剩余有效时间 <span id="valid">03:00</span></p>
+<div class="err" id="err"></div>
+<div class="btns"><button class="b dis" id="resend">59 秒后可重发</button><button class="b pri" onclick="smsOk(${step})">${step?"验证并继续":"核验并登录"}</button><button class="b sec" onclick="entry()">返回登录页</button></div>`);
+let r=59,v=180;const tick=()=>{const rs=$("resend"),vl=$("valid");if(!rs)return;
+vl.textContent=String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
+if(r>0){rs.textContent=r+" 秒后可重发";rs.className="b dis";rs.onclick=null}else{rs.textContent="重新发送";rs.className="b sec";rs.onclick=()=>sms(step,phone)}
+r--;v=Math.max(0,v-1)};tick();timers.push(setInterval(tick,1000))}
+function smsOk(step){if(!/^\d{6}$/.test($("code").value)){$("err").textContent="请输入 6 位验证码";return}
+step?pending():done()}
+
+function face(step){
+show(`<h2>联网身份核验</h2><p class="sub">${step?"首次使用短信验证，请先完成人脸核验。":"请完成登录身份核验。"}</p>
+<div class="cam"><svg width="90" height="90" viewBox="0 0 90 90" fill="none" stroke="#475569" stroke-width="3"><circle cx="45" cy="34" r="16"/><path d="M14 82c2-18 14-26 31-26s29 8 31 26"/></svg>摄像头画面（示意）</div>
+<p class="sub" style="margin:16px 0 0;font-size:15px">请正对镜头，保持面部完整、光线清晰。</p>
+<div class="btns"><button class="b pri" onclick="${step?"pending()":"done()"}">拍照并核验</button><button class="b sec" onclick="entry()">返回登录页</button></div>`)}
+
+function done(){show(`<div class="ok">✓</div><h2 style="text-align:center">验证通过</h2><p class="sub" style="text-align:center">正在进入评分端……</p>
+<div class="btns"><button class="b sec" onclick="setSc(sc)">重新演示</button></div>`)}
+setSc("A");
+</script></body></html>

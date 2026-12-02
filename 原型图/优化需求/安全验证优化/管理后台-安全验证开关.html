@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>租户管理员 · 安全设置原型 v4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#333;font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.nav{height:56px;background:#3399ff;color:#fff;display:flex;align-items:center;padding:0 28px;position:relative}
+.logo{font-size:22px;font-weight:700;margin-right:20px}.logo small{font-size:8px;display:block;line-height:6px;font-weight:400}
+.tab{height:100%;display:flex;align-items:center;padding:0 22px}
+.nav .r{margin-left:auto;display:flex;align-items:center;gap:24px;height:100%}
+.user{height:100%;padding:0 22px;display:flex;align-items:center;cursor:pointer}.user.open{background:#fff;color:#3399ff}
+.dd{position:absolute;right:0;top:56px;width:160px;background:#fff;color:#555;box-shadow:0 2px 8px rgba(0,0,0,.12);border-bottom:4px solid #3399ff;display:none;z-index:5}
+.dd.open{display:block}
+.dd div{height:54px;display:flex;align-items:center;gap:10px;padding-left:24px;border-bottom:1px solid #f0f0f0}
+.dd div i{color:#bbb;font-style:normal;width:16px}.dd .act{color:#3399ff;background:#f4f9ff}.dd .act i{color:#3399ff}
+.wrap{max-width:960px;margin:0 auto;padding:30px 0 48px}
+.ptitle{font-size:18px;font-weight:700;letter-spacing:6px}
+.stl{font-weight:700;letter-spacing:3px;font-size:15px;margin:30px 0 12px}
+.card{background:#fff;border:1px solid #eef0f4;padding:24px 32px 28px}
+.line{display:flex;align-items:center;gap:12px}
+.sw{position:relative;display:inline-block;width:44px;height:24px}
+.sw input{display:none}.sw i{position:absolute;inset:0;background:#ccc;border-radius:12px;cursor:pointer;transition:.2s}
+.sw i:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+i{background:#3399ff}.sw input:checked+i:before{left:23px}
+input{padding:6px 8px;border:1px solid #ddd;background:#fff;font:inherit}
+.btn{background:#3399ff;color:#fff;border:0;border-radius:20px;padding:7px 24px;cursor:pointer;font-size:14px;white-space:nowrap}
+.btn.ghost{background:#fff;color:#666;border:1px solid #999}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #3399ff;color:#3399ff;background:#fff;border-radius:22px;padding:6px 18px;cursor:pointer;font-size:14px;white-space:nowrap}
+.lnk{display:inline-flex;align-items:center;gap:6px;color:#3399ff;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.head{display:flex;justify-content:flex-end;align-items:center;gap:18px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{color:#888;font-weight:700;letter-spacing:2px;text-align:left;padding:12px 10px;border-bottom:1px solid #eef0f4}
+td{padding:13px 10px}tbody tr:nth-child(odd) td{background:#f5f7fa}
+tr.dis td{color:#bbb}
+.tx{color:#3399ff;cursor:pointer;margin-right:22px}
+.ic{cursor:pointer;margin-right:20px;display:inline-block;vertical-align:middle}
+.tg{padding:1px 10px;border-radius:10px;font-size:12px}
+.g-ok{background:#e9f7ec;color:#2e8b45}.g-exp{background:#eee;color:#999}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9}
+.mask.show{display:flex}
+.modal{background:#fff;width:500px;padding:24px 32px 28px;border-radius:4px}
+.modal h4{margin:0 0 20px;font-size:16px}
+.f{display:flex;align-items:center;margin-bottom:16px}.f label{width:90px;text-align:right;padding-right:12px;color:#666}.f input{flex:1;min-width:0}
+.err{color:#ff5b5b;font-size:12px;margin:-8px 0 8px 90px;display:none}
+.hint{color:#999;font-size:12px;margin:-6px 0 16px 90px}
+.foot{text-align:center;margin-top:20px}.foot .btn{margin:0 8px}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 22px;border-radius:4px;display:none;z-index:20}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
+
+<div class="nav"><div class="logo">易面<small>EASY INTERVIEW</small></div>
+<span class="tab">项目</span><span class="tab">评分表</span><span class="tab">面试题</span><span class="tab">岗位</span><span class="tab">面试官</span><span class="tab">面试间</span><span class="tab">组织管理 &gt;</span>
+<div class="r"><span>终端入口 &gt;</span><span>帮助</span><div class="user open" id="user">yexunwei &nbsp;▾</div></div>
+<div class="dd open" id="dd"><div><i>▦</i>账户管理</div><div class="act"><i>◉</i>安全设置</div><div><i>▤</i>系统日志</div><div><i>♙</i>个人中心</div><div><i>⏻</i>退出登录</div></div>
+</div>
+
+<div class="wrap">
+<div class="ptitle">安全设置</div>
+
+<div class="stl">面试官登录验证</div>
+<div class="card"><div class="line"><label class="sw"><input type="checkbox" id="sw" checked><i></i></label><span id="swTxt">已开启</span><span id="exp" style="color:#c46a00"></span><a id="editExp" style="color:#3399ff;cursor:pointer;display:none">修改</a></div></div>
+
+<div class="stl">IP 白名单</div>
+<div class="card">
+<div class="head">
+<a class="lnk" id="tpl"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>下载模板</a>
+<span class="pill" id="imp"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="5" r="2.6"/><path d="M1.8 13c0-2.6 2-4 4.7-4s4.7 1.4 4.7 4"/><path d="M12.5 8v4M10.5 10h4"/></svg>批量导入 IP</span>
+<button class="btn" id="addIp">＋ 添加 IP</button></div>
+<table><thead><tr><th>IP</th><th>有效期至</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</div>
+
+<!-- 关闭验证：有效期 + 手机验证码 -->
+<div class="mask" id="offMask"><div class="modal"><h4>关闭面试官登录验证</h4>
+<div class="f"><label>有效期至</label><input type="datetime-local" id="until"></div>
+<div class="err" id="untilErr">请选择晚于当前时间的有效期</div>
+<div class="f"><label>验证码</label><input id="code" maxlength="6" placeholder="6 位数字"><button class="btn" id="getCode" style="margin-left:10px;padding:6px 16px">获取验证码</button></div>
+<div class="hint">验证码将发送至 186****1234</div>
+<div class="err" id="codeErr">请输入 6 位验证码</div>
+<div class="foot"><button class="btn" id="offOk">确认</button><button class="btn ghost" id="offCancel">取消</button></div></div></div>
+
+<!-- 添加/修改 IP -->
+<div class="mask" id="ipMask"><div class="modal"><h4 id="ipTitle">添加 IP 白名单</h4>
+<div class="f"><label>IP</label><input id="ipVal"></div>
+<div class="err" id="ipErr">请输入正确的 IP</div>
+<div class="f"><label>有效期至</label><input type="date" id="ipUntil"></div>
+<div class="foot"><button class="btn" id="ipSave">保存</button><button class="btn ghost" data-close>取消</button></div></div></div>
+
+<input type="file" id="file" accept=".csv,.xlsx,.xls" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id),TODAY="2026-12-02",IPRE=/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/;
+let off=null,fromSwitch=false,editIdx=-1,ips=[
+{ip:"58.246.11.82",until:"2026-12-31",on:true},{ip:"210.13.101.0/24",until:"2026-12-08",on:true},
+{ip:"114.80.2.15",until:"2026-12-20",on:false},{ip:"36.112.173.253",until:"2026-11-20",on:true}];
+const fmt=s=>s.replace(/-/g,"/");
+const add=n=>{const d=new Date(2026,11,2);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+function openM(id){$(id).classList.add("show")}
+function closeAll(){document.querySelectorAll(".mask").forEach(m=>m.classList.remove("show"))}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeAll);
+$("user").onclick=()=>{$("dd").classList.toggle("open");$("user").classList.toggle("open")};
+
+/* 面试官登录验证 */
+function applyState(){$("sw").checked=!off;$("swTxt").textContent=off?"已关闭":"已开启";
+$("exp").textContent=off?"有效期至 "+off:"";$("editExp").style.display=off?"inline":"none"}
+function openOff(){$("until").value=off?off.replace(/\//g,"-").replace(" ","T"):"2026-12-05T18:00";
+$("code").value="";$("untilErr").style.display=$("codeErr").style.display="none";openM("offMask")}
+$("sw").onchange=()=>{if($("sw").checked){off=null;applyState();toast("已重新开启验证")}else{fromSwitch=true;openOff()}};
+$("editExp").onclick=()=>{fromSwitch=false;openOff()};
+$("offCancel").onclick=()=>{closeAll();if(fromSwitch&&!off)$("sw").checked=true};
+let t;$("getCode").onclick=()=>{let n=60;clearInterval(t);$("getCode").disabled=true;t=setInterval(()=>{$("getCode").textContent=n--+"s 后重发";if(n<0){clearInterval(t);$("getCode").disabled=false;$("getCode").textContent="获取验证码"}},1000)};
+$("offOk").onclick=()=>{const u=$("until").value,okU=u&&u>"2026-12-02T18:00",okC=/^\d{6}$/.test($("code").value);
+$("untilErr").style.display=okU?"none":"block";$("codeErr").style.display=okC?"none":"block";if(!okU||!okC)return;
+off=u.replace("T"," ").replace(/-/g,"/");closeAll();applyState();toast("验证通过，设置已生效")};
+
+/* IP 白名单 */
+const I={edit:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#3399ff" stroke-width="1.5" stroke-linejoin="round"><path d="M3 12.5 11.5 4 14 6.5 5.5 15H3z"/><path d="M9 16.5h6"/></svg>',
+del:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#ff5b5b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3h4v2M4.5 5l.7 10.5h7.6L13.5 5M7.5 8v4.5M10.5 8v4.5"/></svg>'};
+function draw(){$("rows").innerHTML=ips.map((d,i)=>
+`<tr><td>${d.ip}</td><td>${fmt(d.until)}</td><td><a class="tx" onclick="tog(${i})">${d.on?"禁用":"启用"}</a><span class="ic" onclick="editIp(${i})">${I.edit}</span><span class="ic" onclick="delIp(${i})">${I.del}</span></td></tr>`).join("")}
+window.tog=i=>{ips[i].on=!ips[i].on;draw()};
+window.delIp=i=>{ips.splice(i,1);draw()};
+function openIp(i,ip,until){editIdx=i;$("ipTitle").textContent=i<0?"添加 IP 白名单":"修改 IP 白名单";$("ipVal").value=ip;$("ipUntil").value=until;$("ipErr").style.display="none";openM("ipMask")}
+$("addIp").onclick=()=>openIp(-1,"",add(30));
+window.editIp=i=>openIp(i,ips[i].ip,ips[i].until);
+$("ipSave").onclick=()=>{const v=$("ipVal").value.trim();if(!IPRE.test(v)){$("ipErr").style.display="block";return}
+const rec={ip:v,until:$("ipUntil").value,on:true};editIdx<0?ips.push(rec):(rec.on=ips[editIdx].on,ips[editIdx]=rec);closeAll();draw()};
+const TPL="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";
+$("tpl").onclick=()=>{const bin=atob(TPL),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="IP白名单导入模板.xlsx";a.click()};
+$("imp").onclick=()=>{$("file").value="";$("file").click()};
+function doImport(rows){let n=0;rows.slice(1).forEach(c=>{const ip=String(c[0]||"").trim();
+if(IPRE.test(ip)){const d=String(c[1]||"").trim().replace(/\//g,"-");ips.push({ip,until:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:add(30),on:true});n++}});
+if(!n&&!window.XLSX){ips.push({ip:"120.55.66.0",until:"2026-12-20",on:true},{ip:"101.89.12.34",until:"2026-12-31",on:true});n=2}
+draw();toast(n?"已导入 "+n+" 条":"未识别到有效 IP")}
+$("file").onchange=()=>{const f=$("file").files[0];if(!f)return;const r=new FileReader();
+if(/\.xlsx?$/i.test(f.name)&&window.XLSX){r.onload=()=>{const wb=XLSX.read(r.result,{type:"array"});
+doImport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false}))};r.readAsArrayBuffer(f)}
+else{r.onload=()=>doImport(String(r.result).split(/\r?\n/).map(l=>l.replace("\ufeff","").split(",")));r.readAsText(f)}};
+draw();
+</script></body></html>
