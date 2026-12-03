@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>评分系统 · 等待放行页原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b}
+.page{display:flex;min-height:100vh}
+.left{width:34%;min-width:280px;background:linear-gradient(160deg,#1e40af 0%,#2563eb 50%,#3b82f6 100%);color:#fff;padding:150px 28px 0}
+.left h1{font-size:34px;margin:0 0 18px}.left p{margin:0}
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 0}
+.box{width:480px;max-width:90%}
+h2{font-size:28px;color:#0f172a;margin:0 0 12px}
+.sub{color:#64748b;margin:0 0 18px}
+.alert{background:#fff5eb;color:#9a3412;border-radius:12px;padding:22px 22px;font-size:16px}
+.alert small{display:block;margin-top:8px;font-size:inherit;color:inherit}
+.alert b{font-variant-numeric:tabular-nums}
+.msg{color:#64748b;font-size:14px;margin-top:12px;min-height:22px}
+.btns{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.b{border:0;border-radius:10px;padding:16px 26px;font-size:16px;cursor:pointer}
+.pri{background:#2563eb;color:#fff}.sec{background:#e2e8f0;color:#1e293b}
+.ok{width:72px;height:72px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:40px;line-height:72px;text-align:center;margin:0 auto 16px}
+.demo{position:fixed;right:16px;bottom:16px;background:#fffbe6;border:1px dashed #e6c200;padding:8px 12px;font-size:12px;color:#8a6d00;border-radius:6px}
+.demo button{margin-left:6px;border:1px solid #e6c200;background:#fff;border-radius:10px;padding:1px 10px;cursor:pointer}
+</style></head><body>
+<div class="page">
+<div class="left"><h1>登录安全验证</h1><p>完成身份核验后继续登录。</p></div>
+<div class="right"><div class="box" id="main"></div></div>
+</div>
+<div class="demo">原型演示：<button onclick="timeout()">模拟超过 15 分钟</button><button onclick="reset()">重置</button></div>
+
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0"),TOTAL=15*60;
+let left=TOTAL,state="wait",timer=null;
+
+function wait(){state="wait";
+$("main").innerHTML=`<h2>联网身份核验</h2><p class="sub">请完成登录身份核验。</p>
+<div class="alert">联网身份核验次数已达上限，请联系工作人员处理。页面将自动更新认证状态。（MFA-F03）
+<small>页面将保留 15 分钟，超时后请返回登录页重新登录。</small></div>
+<div class="msg" id="msg"></div>
+<div class="btns"><button class="b sec" onclick="query()">查询认证状态</button><button class="b sec" onclick="reset()">返回登录页</button></div>`;
+clearInterval(timer);timer=setInterval(()=>{if(state!=="wait")return;left--;if(left<=0)timeout()},1000)}
+function query(){$("msg").textContent="认证状态暂未更新，请稍候或联系工作人员。"}
+function timeout(){if(state!=="wait")return;state="out";clearInterval(timer);
+$("main").innerHTML=`<h2>联网身份核验</h2><p class="sub">请完成登录身份核验。</p>
+<div class="alert">等待时间已超过 15 分钟，页面已失效，请返回登录页重新登录。</div>
+<div class="btns"><button class="b pri" onclick="reset()">返回登录页</button></div>`}
+function reset(){left=TOTAL;wait()}
+wait();
+</script></body></html>

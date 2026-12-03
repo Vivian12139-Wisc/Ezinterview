@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>面试官模块原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:#333;font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.nav{height:56px;background:#3399ff;color:#fff;display:flex;align-items:center;padding:0 28px}
+.logo{font-size:22px;font-weight:700;margin-right:20px}.logo small{font-size:8px;display:block;line-height:6px;font-weight:400}
+.tab{height:100%;display:flex;align-items:center;padding:0 22px;cursor:pointer}.tab.act{background:#fff;color:#3399ff}
+.nav .r{margin-left:auto;display:flex;align-items:center;gap:24px}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 0 60px}
+.view{display:none}.view.show{display:block}
+/* 列表 */
+.tb{display:flex;align-items:center;gap:12px;margin-bottom:14px}.tb .sp{flex:1}
+.search{display:flex;align-items:center;justify-content:space-between;width:260px;border:1px solid #ddd;border-radius:18px;padding:5px 14px;color:#bbb;background:#fff;margin-left:6px}
+.lnk{display:inline-flex;align-items:center;gap:6px;color:#3399ff;text-decoration:underline;cursor:pointer}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #3399ff;color:#3399ff;background:#fff;border-radius:22px;padding:5px 16px;cursor:pointer;white-space:nowrap}
+.pill.gray{border:1px solid #ccc;color:#666}
+.btn{background:#3399ff;color:#fff;border:0;border-radius:20px;padding:7px 20px;cursor:pointer;font-size:14px;white-space:nowrap}
+.card{background:#fff;border:1px solid #f0f0f0;padding:0 28px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:#888;text-align:left;padding:16px 6px;position:relative}
+td{padding:16px 6px;border-bottom:1px dashed #ddd}
+tbody tr:last-child td{border-bottom:0}
+.no{font-size:20px;color:#555}
+td a.nm{color:#3399ff;text-decoration:underline;cursor:pointer}
+.fp{display:inline-block;border:1px solid #ddd;border-radius:16px;padding:3px 12px;color:#777;font-size:13px;white-space:nowrap}
+.fp:after{content:" ▾";color:#3399ff;font-size:11px}
+.fsel{position:relative;display:inline-block;cursor:pointer}
+.fsel .fh{display:inline-block;border:1px solid #ddd;border-radius:16px;padding:3px 12px;color:#777;font-size:13px;min-width:92px;text-align:center}
+.fsel .fh:after{content:" ▾";color:#3399ff;font-size:11px}
+.fsel.open .fh{background:#5ba9ff;color:#fff;border-color:#5ba9ff;border-radius:6px 6px 0 0}.fsel.open .fh:after{color:#fff}
+.fmenu{display:none;position:absolute;left:0;top:100%;min-width:92px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);border-radius:0 0 6px 6px;z-index:5}
+.fsel.open .fmenu{display:block}
+.fmenu div{padding:8px 12px;text-align:center;color:#888}.fmenu div:hover{background:#f0f7ff;color:#3399ff}
+.acc{display:flex;align-items:center;gap:6px}.si{flex:none}
+.op{display:flex;align-items:center;gap:18px}.op a{color:#3399ff;cursor:pointer}.op span{cursor:pointer;display:inline-flex}
+.empty{text-align:center;color:#bbb;padding:40px 0}
+/* 详情 */
+.crumb{color:#888;margin-bottom:12px}.crumb a{cursor:pointer}
+.dcard{background:#fff;border:1px solid #f0f0f0;padding:34px 50px 40px}
+.top{display:flex;gap:70px}
+.av{flex:none;width:130px}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;row-gap:16px;column-gap:20px}
+.grid b{font-weight:600}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 1px 2px}
+.tag{padding:0 8px;border-radius:10px;font-size:12px;margin-left:6px}.t-red{background:#fff1f0;color:#f5222d}.t-green{background:#e9f7ec;color:#2e8b45}
+.inv{display:flex;align-items:center;gap:12px;margin:22px 0 0 200px;color:#555}
+.inv input{padding:6px 8px;border:1px solid #ddd}
+.sec{margin-top:26px;border:1px solid #e8e8e8}
+.sec .sh{background:#f5f5f5;text-align:center;font-weight:600;padding:14px;cursor:pointer;position:relative}
+.sec .sh:after{content:"›";position:absolute;right:20px;transform:rotate(90deg)}.sec.fold .sh:after{transform:none}
+.sec .sb{padding:16px;text-align:center;color:#555;border-top:1px solid #e8e8e8}.sec.fold .sb{display:none}
+.rev{margin-top:26px;border:1px solid #e8e8e8;background:#fff}
+.rev .note{background:#fff7e6;color:#ad6800;padding:10px 18px;border-bottom:1px solid #ffe7ba}
+.rev .note b{color:#d46b08;font-variant-numeric:tabular-nums}
+.rev .rb{padding:16px 18px 20px}
+.rev .rt{margin-bottom:14px;color:#333}.rev .rt b{color:#d46b08;font-variant-numeric:tabular-nums}
+.rev h5{margin:0 0 8px;font-size:13px;color:#888;font-weight:600}
+.info{border:1px solid #eee}.info th{background:#fafafa;color:#888;font-size:13px;text-align:center;padding:9px 6px}
+.info td{text-align:center;padding:11px 6px;border-bottom:0;font-size:13px}
+.act{display:flex;align-items:center;gap:12px;margin-top:16px}.act input[type=text]{flex:1;padding:8px 10px;border:1px solid #ddd}
+.ltb th{background:#fafafa;text-align:center;font-size:13px;padding:9px 4px;border:1px solid #eee}.ltb td{text-align:center;font-size:13px;border:1px solid #eee;padding:10px 4px}
+.demo{position:fixed;right:14px;bottom:14px;background:#fffbe6;border:1px dashed #e6c200;padding:8px 12px;font-size:12px;color:#8a6d00;border-radius:6px}
+.demo button{margin-left:6px;border:1px solid #e6c200;background:#fff;border-radius:10px;padding:1px 10px;cursor:pointer}
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 22px;border-radius:4px;display:none;z-index:20}
+</style></head><body>
+<div class="nav"><div class="logo">易面<small>EASY INTERVIEW</small></div>
+<span class="tab">项目</span><span class="tab">评分表</span><span class="tab">面试题</span><span class="tab">岗位</span><span class="tab act" onclick="goList()">面试官</span><span class="tab">面试间</span><span class="tab">组织管理 &gt;</span>
+<div class="r"><span>终端入口 &gt;</span><span>帮助</span><span>yexunwei ▾</span></div></div>
+
+<div class="wrap">
+<div class="view show" id="vList">
+<div class="tb"><span style="color:#888">面试官</span><div class="search"><span>姓名</span><span style="color:#3399ff">⌕</span></div><span class="sp"></span>
+<a class="lnk"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>下载模板</a>
+<span class="pill"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="5" r="2.6"/><path d="M1.8 13c0-2.6 2-4 4.7-4s4.7 1.4 4.7 4"/><path d="M12.5 8v4M10.5 10h4"/></svg>批量导入面试官</span>
+<button class="btn">＋ 添加面试官</button><span class="pill gray">批量操作 ▾</span></div>
+<div class="card"><table><thead><tr><th style="width:30px"><input type="checkbox"></th><th>序号</th><th>姓名 ↓</th><th>性别</th><th><span class="fp">参…</span></th>
+<th><div class="fsel" id="fsel"><span class="fh" id="fcur">账号</span><div class="fmenu" id="fmenu"></div></div></th>
+<th><span class="fp">账号有效期</span></th><th><span class="fp">部门</span></th><th><span class="fp">职务</span></th><th><span class="fp">标签</span></th><th>操作</th></tr></thead>
+<tbody id="rows"></tbody></table><div class="empty" id="empty" style="display:none">暂无数据</div></div>
+</div>
+
+<div class="view" id="vDetail"></div>
+</div>
+
+<div class="demo">原型演示：<button onclick="expire()">模拟已超过 15 分钟</button><button onclick="relogin()">模拟面试官再次登录卡住</button><button onclick="resetData()">重置</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0"),MIN=60000,LIMIT=15*MIN;
+const fmtT=d=>d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+const IC={
+ok:'<circle cx="11" cy="11" r="11" fill="#52c41a"/><path d="M6.5 11.5l3 3 6-6.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+none:'<circle cx="11" cy="11" r="11" fill="#bfbfbf"/><circle cx="6.5" cy="11" r="1.5" fill="#fff"/><circle cx="11" cy="11" r="1.5" fill="#fff"/><circle cx="15.5" cy="11" r="1.5" fill="#fff"/>',
+fail:'<circle cx="11" cy="11" r="11" fill="#fa8c16"/><path d="M7.5 7.5l7 7M14.5 7.5l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+lock:'<circle cx="11" cy="11" r="11" fill="#f5222d"/><rect x="6.5" y="10" width="9" height="6.5" rx="1.2" fill="#fff"/><path d="M8.2 10V8.6a2.8 2.8 0 0 1 5.6 0V10" stroke="#fff" stroke-width="1.6" fill="none"/>'};
+const tip=r=>({ok:"已认证",none:"未认证",fail:"认证失败（已失败 "+r.n+" 次）",lock:"认证失败 3 次，已锁定"})[r.st];
+const ico=r=>`<svg class="si" width="22" height="22" viewBox="0 0 22 22"><title>${tip(r)}</title>${IC[r.st]}</svg>`;
+const EDIT='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#3399ff" stroke-width="1.5" stroke-linejoin="round"><path d="M3 12.5 11.5 4 14 6.5 5.5 15H3z"/><path d="M9 16.5h6"/></svg>';
+const DEL='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#ff5b5b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3h4v2M4.5 5l.7 10.5h7.6L13.5 5M7.5 8v4.5M10.5 8v4.5"/></svg>';
+
+/* 数据：st = ok 已认证 / none 未认证 / fail 认证失败(<3次) / lock 认证失败3次已锁定
+   at = 面试官最近一次停在认证失败页的时间（放行入口只在此后 15 分钟内出现） */
+const fmtI=d=>d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+function seed(){const now=Date.now(),tm=fmtI(new Date(now+864e5));return[
+{id:1,name:"张明",g:"男",acc:"ZHANGMING",st:"ok",n:0},
+{id:2,name:"李华",g:"女",acc:"LIHUA",st:"none",n:0,inv:"K7P2",invExp:tm,invOk:true},
+{id:3,name:"王芳",g:"女",acc:"WANGFANG",st:"fail",n:1,at:now-4*MIN},
+{id:4,name:"赵强",g:"男",acc:"ZHAOQIANG",st:"lock",n:3,at:now-2.5*MIN,invExp:"2026/12/3 16:27:00",invOk:false},
+{id:5,name:"刘洋",g:"男",acc:"LIUYANG",st:"none",n:0,inv:"K7P2",invExp:tm,invOk:true},
+{id:6,name:"陈静",g:"女",acc:"CHENJING",st:"lock",n:3,at:now-40*MIN,invExp:"2026/12/3 16:27:00",invOk:false},
+{id:7,name:"周杰",g:"男",acc:"ZHOUJIE",st:"ok",n:0},
+{id:8,name:"吴磊",g:"男",acc:"WULEI",st:"fail",n:2,at:now-6*MIN}]}
+let R=seed(),filter="账号",cur=null;
+const FILTERS=["账号","未认证","已认证","认证失败"];
+const match=r=>filter==="账号"||(filter==="未认证"&&r.st==="none")||(filter==="已认证"&&r.st==="ok")||(filter==="认证失败"&&(r.st==="fail"||r.st==="lock"));
+const isF=r=>r&&(r.st==="fail"||r.st==="lock");
+
+/* 列表 */
+$("fmenu").innerHTML=FILTERS.map(f=>`<div onclick="setF('${f}',event)">${f}</div>`).join("");
+$("fsel").onclick=()=>$("fsel").classList.toggle("open");
+function setF(f,e){e.stopPropagation();filter=f;$("fcur").textContent=f;$("fsel").classList.remove("open");drawList()}
+function drawList(){const rs=R.filter(match);$("empty").style.display=rs.length?"none":"block";
+$("rows").innerHTML=rs.map((r,i)=>`<tr><td><input type="checkbox"></td><td class="no">${i+1}</td><td><a class="nm" onclick="openD(${r.id})">${r.name}</a></td><td>${r.g}</td><td>4</td>
+<td><div class="acc">${r.acc}${ico(r)}</div></td><td>2026-12-31 0…</td><td>高校专家</td><td>桂林</td><td>第一天普通话,第…</td>
+<td><div class="op"><a>启用</a><span>${EDIT}</span><span>${DEL}</span></div></td></tr>`).join("")}
+function goList(){cur=null;$("vDetail").classList.remove("show");$("vList").classList.add("show");drawList()}
+
+/* 详情 */
+const left=r=>LIMIT-(Date.now()-r.at);
+const showRev=r=>isF(r)&&left(r)>0;
+function openD(id){cur=id;$("vList").classList.remove("show");$("vDetail").classList.add("show");drawD()}
+function drawD(){const r=R.find(x=>x.id===cur);
+const S={ok:["#52c41a","已认证"],none:["#bfbfbf","未认证"],fail:["#fa8c16","认证失败 · 连续失败 "+r.n+" 次"],lock:["#f5222d","认证失败 · 登录认证已锁定 · 连续失败 3 次"]}[r.st];
+const idm="320************2517",rn=r.name[0]+"**",who="联网身份核验 / "+rn+" / "+idm;
+const tm=r.at?new Date(r.at):new Date(),dd=new Date((r.at||Date.now())+LIMIT),dl=dd.getFullYear()+"/"+(dd.getMonth()+1)+"/"+dd.getDate()+" "+pad(dd.getHours())+":"+pad(dd.getMinutes());
+const logs=r.st==="ok"?[[fmtT(new Date()),who,"认证通过"]]:
+r.st==="fail"?Array.from({length:r.n},(_,i)=>[fmtT(new Date(r.at-(r.n-1-i)*MIN)),who,"认证失败"]):
+r.st==="lock"?[[fmtT(new Date(r.at-40000)),who,"认证失败"],[fmtT(tm),who,"认证锁定（failure_limit）"]]:[];
+const d=new Date(Date.now()+864e5),dv=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+const lastRes=r.st==="lock"?"认证锁定（failure_limit）":"认证失败";
+$("vDetail").innerHTML=`<div class="crumb"><a onclick="goList()">面试官列表</a> / 面试官详情</div>
+<div class="dcard"><div class="top"><div class="av"><svg width="130" height="140" viewBox="0 0 130 140"><circle cx="65" cy="52" r="30" fill="#e8b98a"/><path d="M30 140c2-34 18-48 35-48s33 14 35 48z" fill="#9c8a74"/><path d="M60 94l5 8 5-8z" fill="#fff"/></svg></div>
+<div class="grid">
+<div><b>姓名：</b>${r.name}</div><div><b>部门：</b>——</div>
+<div><b>性别：</b>${r.g}</div><div><b>职务：</b>——</div>
+<div><b>账号：</b>${r.acc}</div><div><b>邮箱：</b>——</div>
+<div><b>备注：</b>——</div><div></div>
+<div><b>手机号：</b>——</div><div></div>
+<div><b>真实姓名：</b>${r.name}</div><div></div>
+<div><b>身份证号：</b>${r.st==="none"?"——":idm}</div><div><b>认证状态：</b><span class="dot" style="background:${S[0]}"></span>${S[1]}</div>
+<div><b>邀请码：</b>${r.inv?"<b style='color:#3399ff'>"+r.inv+"</b>":"<b>——</b>"}</div><div><b>邀请码有效期至：</b>${r.invExp?r.invExp+(r.invOk?"<span class='tag t-green'>有效</span>":"<span class='tag t-red'>已失效</span>"):"——"}</div>
+</div></div>
+<div class="inv">新邀请码有效期至 <input type="datetime-local" id="invExp" value="${dv}"> 默认24小时后 <span class="pill" onclick="genInv()">重新生成邀请码</span></div>
+
+${showRev(r)?`<div class="rev" id="rev"><div class="rb"><div class="rt">联网身份核验未通过，请在 ${dl} 前人工审核。</div>
+<h5>${r.st==="lock"?"最近一次导致锁定的认证信息":"最近一次认证失败的信息"}</h5>
+<table class="info"><thead><tr><th>时间</th><th>方式 / 信息</th><th>结果</th><th>照片</th><th>IP / 归属地</th></tr></thead>
+<tbody><tr><td>${fmtT(tm)}</td><td>${who}</td><td>${lastRes}</td><td><a style="color:#3399ff;cursor:pointer" onclick="toast('查看照片（示意）')">查看照片</a></td><td>58.246.11.82 / 上海</td></tr></tbody></table>
+<div class="act"><label><input type="checkbox" checked> 放行并保存本次填写的认证信息</label><input type="text" id="reason" placeholder="请输入人工审核原因"><span class="pill" onclick="pass()">放行本次登录</span></div></div></div>`:""}
+
+<div class="sec fold"><div class="sh" onclick="this.parentNode.classList.toggle('fold')">任务安排</div><div class="sb">暂无面试安排</div></div>
+<div class="sec fold"><div class="sh" onclick="this.parentNode.classList.toggle('fold')">登录日志</div><div class="sb" style="padding:0">${logs.length?`<table class="ltb"><thead><tr><th>时间</th><th>方式 / 信息</th><th>结果</th><th>照片</th><th>IP / 归属地</th><th>操作人</th></tr></thead><tbody>${logs.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td><a style="color:#3399ff">查看照片</a></td><td>58.246.11.82 / 上海</td><td>—</td></tr>`).join("")}</tbody></table>`:`<div style="padding:16px">暂无登录日志</div>`}</div></div>
+</div>`;tick()}
+function tick(){const r=R.find(x=>x.id===cur);if(!isF(r)||!$("rev"))return;if(left(r)<=0)drawD()}
+setInterval(()=>{if(cur)tick()},1000);
+function genInv(){const r=R.find(x=>x.id===cur),v=$("invExp").value;
+if(!v||new Date(v)<=Date.now()){toast("请选择晚于当前时间的有效期");return}
+r.inv="NP7K";r.invExp=fmtI(new Date(v));r.invOk=true;drawD();toast("已重新生成邀请码")}
+function pass(){if(!$("reason").value.trim()){toast("请输入人工审核原因");return}
+const r=R.find(x=>x.id===cur);r.st="ok";r.n=0;delete r.at;drawD();toast("已放行，面试官可继续登录")}
+function need(){const r=R.find(x=>x.id===cur);if(!isF(r)){toast("请先进入一位认证失败或已锁定的面试官详情（如：赵强、王芳）");return null}return r}
+function expire(){const r=need();if(!r)return;r.at=Date.now()-LIMIT-1000;drawD()}
+function relogin(){const r=need();if(!r)return;r.at=Date.now();drawD();toast("面试官再次登录并停在认证失败页，放行入口重新出现")}
+function resetData(){R=seed();cur?drawD():drawList()}
+drawList();
+</script></body></html>
